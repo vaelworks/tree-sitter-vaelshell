@@ -1,0 +1,22 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/schema/tree-sitter.json",
+  "grammars": [
+    {
+      "name": "vaelshell",
+      "camelcase": "VaelShell",
+      "scope": "source.vsh",
+      "file-types": ["vsh", "vshm"],
+      "path": "."
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tree-sitter grammar for VaelShell (vsh)",
+    "authors": [
+      {
+        "name": "Vaelworks"
+      }
+    ]
+  }
+}

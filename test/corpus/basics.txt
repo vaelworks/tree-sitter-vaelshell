@@ -1,0 +1,590 @@
+==================
+Shebang and comments
+==================
+#!/usr/bin/env vsh
+// greeting script
+/* block
+   comment */
+let name = "vael" // trailing comment
+------------------
+(program
+  (shebang)
+  (line_comment)
+  (block_comment)
+  (var_declaration
+    name: (identifier)
+    value: (double_quoted_string
+      (string_content)))
+  (line_comment))
+
+==================
+Vars and exports
+==================
+export GREETING := "hello"
+export OTHER = "world"
+var count: long = 0
+const LIMIT: long = 10
+let maybe: string? = null
+count := 5
+------------------
+(program
+  (export_statement
+    (var_declaration
+      name: (identifier)
+      value: (double_quoted_string
+        (string_content))))
+  (export_statement
+    name: (identifier)
+    value: (double_quoted_string
+      (string_content)))
+  (var_declaration
+    name: (identifier)
+    type: (type_identifier)
+    value: (number))
+  (var_declaration
+    name: (identifier)
+    type: (type_identifier)
+    value: (number))
+  (var_declaration
+    name: (identifier)
+    type: (nullable_type
+      (type_identifier))
+    value: (null))
+  (var_declaration
+    name: (identifier)
+    value: (number)))
+
+==================
+Imports
+==================
+import std/json
+import { a, b } from my/mod@^1.0.0
+import win/registry
+import std/json@^0.1.0
+------------------
+(program
+  (import_statement
+    source: (module_reference
+      path: (module_path)))
+  (import_statement
+    name: (identifier)
+    name: (identifier)
+    source: (module_reference
+      path: (module_path)
+      version: (version_spec)))
+  (import_statement
+    source: (module_reference
+      path: (module_path)))
+  (import_statement
+    source: (module_reference
+      path: (module_path)
+      version: (version_spec))))
+
+==================
+Function with attributes
+==================
+fn deploy(
+  @help("target environment")
+  @alias("e")
+  @tab({ |ctx| ["dev", "prod", "stage"] })
+  env: string,
+  @tab(["fast", "slow"])
+  @index(1)
+  mode: string = "fast",
+  ...rest: list[string]
+) string {
+  "$env/$mode"
+}
+------------------
+(program
+  (function_declaration
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        (attribute
+          name: (attribute_name)
+          arguments: (argument_list
+            (double_quoted_string
+              (string_content))))
+        (attribute
+          name: (attribute_name)
+          arguments: (argument_list
+            (double_quoted_string
+              (string_content))))
+        (attribute
+          name: (attribute_name)
+          arguments: (argument_list
+            (closure_expression
+              parameter: (identifier)
+              (expression_statement
+                (list_expression
+                  (double_quoted_string
+                    (string_content))
+                  (double_quoted_string
+                    (string_content))
+                  (double_quoted_string
+                    (string_content)))))))
+        name: (identifier)
+        type: (type_identifier))
+      (parameter
+        (attribute
+          name: (attribute_name)
+          arguments: (argument_list
+            (list_expression
+              (double_quoted_string
+                (string_content))
+              (double_quoted_string
+                (string_content)))))
+        (attribute
+          name: (attribute_name)
+          arguments: (argument_list
+            (number)))
+        name: (identifier)
+        type: (type_identifier)
+        default: (double_quoted_string
+          (string_content)))
+      (parameter
+        name: (identifier)
+        type: (generic_type
+          name: (type_identifier)
+          (type_identifier))))
+    return_type: (type_identifier)
+    body: (block
+      (expression_statement
+        (double_quoted_string
+          (variable_interpolation
+            name: (identifier))
+          (string_content)
+          (variable_interpolation
+            name: (identifier)))))))
+
+==================
+Typedef and records
+==================
+typedef User {
+  name: string
+  age: long?
+}
+let base = { name: "ted" }
+let user: User = { ...base, age: 10 }
+let { name, age } = user
+------------------
+(program
+  (typedef_declaration
+    name: (type_identifier)
+    (typedef_field
+      name: (identifier)
+      type: (type_identifier))
+    (typedef_field
+      name: (identifier)
+      type: (nullable_type
+        (type_identifier))))
+  (var_declaration
+    name: (identifier)
+    value: (record_expression
+      (record_pair
+        key: (identifier)
+        value: (double_quoted_string
+          (string_content)))))
+  (var_declaration
+    name: (identifier)
+    type: (type_identifier)
+    value: (record_expression
+      (spread_element
+        value: (identifier))
+      (record_pair
+        key: (identifier)
+        value: (number))))
+  (var_declaration
+    name: (destructuring_pattern
+      name: (identifier)
+      name: (identifier))
+    value: (identifier)))
+
+==================
+Control flow and defer
+==================
+fn check(mode: string) string {
+  if ($mode == "fast") {
+    echo "fast"
+  } else if ($mode == "safe") {
+    echo "safe"
+  } else {
+    echo "other"
+  }
+  defer { println "cleanup" }
+  return "done"
+}
+for item in $items {
+  echo $item
+}
+while ($count < 5) {
+  $count = $count + 1
+  break
+}
+------------------
+(program
+  (function_declaration
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    body: (block
+      (if_statement
+        condition: (parenthesized_expression
+          (binary_expression
+            left: (variable)
+            right: (double_quoted_string
+              (string_content))))
+        consequence: (block
+          (expression_statement
+            (command_invocation
+              name: (identifier)
+              argument: (command_argument
+                (double_quoted_string
+                  (string_content))))))
+        alternative: (else_clause
+          (if_statement
+            condition: (parenthesized_expression
+              (binary_expression
+                left: (variable)
+                right: (double_quoted_string
+                  (string_content))))
+            consequence: (block
+              (expression_statement
+                (command_invocation
+                  name: (identifier)
+                  argument: (command_argument
+                    (double_quoted_string
+                      (string_content))))))
+            alternative: (else_clause
+              alternative: (block
+                (expression_statement
+                  (command_invocation
+                    name: (identifier)
+                    argument: (command_argument
+                      (double_quoted_string
+                        (string_content))))))))))
+      (defer_statement
+        body: (block
+          (expression_statement
+            (command_invocation
+              name: (identifier)
+              argument: (command_argument
+                (double_quoted_string
+                  (string_content)))))))
+      (return_statement
+        value: (double_quoted_string
+          (string_content)))))
+  (for_statement
+    variables: (identifier)
+    iterable: (variable)
+    body: (block
+      (expression_statement
+        (command_invocation
+          name: (identifier)
+          argument: (command_argument
+            (variable))))))
+  (while_statement
+    condition: (parenthesized_expression
+      (binary_expression
+        left: (variable)
+        right: (number)))
+    body: (block
+      (expression_statement
+        (assignment_expression
+          left: (variable)
+          right: (binary_expression
+            left: (variable)
+            right: (number))))
+      (break_statement))))
+
+==================
+Switch match and try
+==================
+switch ($kind) {
+  case "source", "script":
+    echo "code"
+    break
+  case "text" { echo "document" }
+  default { echo "other" }
+}
+let label = match ($status) {
+  200 => "ok"
+  _ => "error"
+}
+try {
+  git push origin dev
+} catch (err) {
+  echo "failed ($err.code): $err.message"
+}
+------------------
+(program
+  (switch_statement
+    subject: (parenthesized_expression
+      (variable))
+    (case_clause
+      labels: (double_quoted_string
+        (string_content))
+      labels: (double_quoted_string
+        (string_content))
+      (expression_statement
+        (command_invocation
+          name: (identifier)
+          argument: (command_argument
+            (double_quoted_string
+              (string_content)))))
+      (break_statement))
+    (case_clause
+      labels: (double_quoted_string
+        (string_content))
+      body: (block
+        (expression_statement
+          (command_invocation
+            name: (identifier)
+            argument: (command_argument
+              (double_quoted_string
+                (string_content)))))))
+    (default_clause
+      body: (block
+        (expression_statement
+          (command_invocation
+            name: (identifier)
+            argument: (command_argument
+              (double_quoted_string
+                (string_content))))))))
+  (var_declaration
+    name: (identifier)
+    value: (match_expression
+      subject: (parenthesized_expression
+        (variable))
+      (match_arm
+        pattern: (number)
+        value: (double_quoted_string
+          (string_content)))
+      (match_arm
+        pattern: (identifier)
+        value: (double_quoted_string
+          (string_content)))))
+  (expression_statement
+    (try_expression
+      body: (block
+        (expression_statement
+          (command_invocation
+            name: (identifier)
+            argument: (command_argument
+              (identifier))
+            argument: (command_argument
+              (identifier))
+            argument: (command_argument
+              (identifier)))))
+      (catch_clause
+        parameter: (identifier)
+        body: (block
+          (expression_statement
+            (command_invocation
+              name: (identifier)
+              argument: (command_argument
+                (double_quoted_string
+                  (string_content)
+                  (variable_interpolation
+                    name: (identifier)
+                    member: (identifier))
+                  (string_content)
+                  (variable_interpolation
+                    name: (identifier)
+                    member: (identifier)))))))))))
+
+==================
+Pipelines and closures
+==================
+let nums = [1, 5, 12, 20] | where { |n| $n > 10 } | join ","
+let total = reduce([1, 2, 3], 0, { |acc, x| $acc + $x })
+greet --name "vael" -u
+let out = git log | grep fix
+------------------
+(program
+  (var_declaration
+    name: (identifier)
+    value: (pipeline_expression
+      left: (pipeline_expression
+        left: (list_expression
+          (number)
+          (number)
+          (number)
+          (number))
+        right: (command_invocation
+          name: (identifier)
+          argument: (command_argument
+            (closure_expression
+              parameter: (identifier)
+              (expression_statement
+                (binary_expression
+                  left: (variable)
+                  right: (number)))))))
+      right: (command_invocation
+        name: (identifier)
+        argument: (command_argument
+          (double_quoted_string
+            (string_content))))))
+  (var_declaration
+    name: (identifier)
+    value: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (list_expression
+          (number)
+          (number)
+          (number))
+        (number)
+        (closure_expression
+          parameter: (identifier)
+          parameter: (identifier)
+          (expression_statement
+            (binary_expression
+              left: (variable)
+              right: (variable)))))))
+  (expression_statement
+    (command_invocation
+      name: (identifier)
+      argument: (command_argument
+        (flag_argument
+          name: (long_flag)
+          value: (double_quoted_string
+            (string_content))))
+      argument: (command_argument
+        (flag_argument
+          name: (short_flag)))))
+  (var_declaration
+    name: (identifier)
+    value: (pipeline_expression
+      left: (command_invocation
+        name: (identifier)
+        argument: (command_argument
+          (identifier)))
+      right: (command_invocation
+        name: (identifier)
+        argument: (command_argument
+          (identifier))))))
+
+==================
+Strings and interpolations
+==================
+let a = 'single $name'
+let b = "hi $name ${GREETING} $[rec.prop] $(echo x) $host.OS"
+let c = `back $name`
+let d = "esc\nape \"q\""
+let body = <<EOF
+hello $name and welcome
+EOF
+------------------
+(program
+  (var_declaration
+    name: (identifier)
+    value: (single_quoted_string
+      (string_content)))
+  (var_declaration
+    name: (identifier)
+    value: (double_quoted_string
+      (string_content)
+      (variable_interpolation
+        name: (identifier))
+      (env_expansion
+        name: (env_variable_name))
+      (bracket_expansion
+        value: (member_expression
+          object: (identifier)
+          member: (identifier)))
+      (command_substitution
+        (expression_statement
+          (command_invocation
+            name: (identifier)
+            argument: (command_argument
+              (identifier)))))
+      (variable_interpolation
+        name: (identifier)
+        member: (identifier))))
+  (var_declaration
+    name: (identifier)
+    value: (backtick_string
+      (string_content)
+      (variable_interpolation
+        name: (identifier))))
+  (var_declaration
+    name: (identifier)
+    value: (double_quoted_string
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)))
+  (var_declaration
+    name: (identifier)
+    value: (heredoc
+      start: (heredoc_start)
+      body: (heredoc_body)
+      end: (heredoc_end))))
+
+==================
+Literals and ranges
+==================
+let timeout = 500ms
+let delay = 5s
+let flag = true && !$done
+let missing = undefined
+let nothing = null
+let range = 0..10
+let incl = 0..=5
+let first = $items[0]
+let part = $items[0:2]
+let name = $host.OS
+------------------
+(program
+  (var_declaration
+    name: (identifier)
+    value: (duration))
+  (var_declaration
+    name: (identifier)
+    value: (duration))
+  (var_declaration
+    name: (identifier)
+    value: (logical_expression
+      left: (true)
+      right: (unary_expression
+        operand: (variable))))
+  (var_declaration
+    name: (identifier)
+    value: (undefined))
+  (var_declaration
+    name: (identifier)
+    value: (null))
+  (var_declaration
+    name: (identifier)
+    value: (range_expression
+      left: (number)
+      right: (number)))
+  (var_declaration
+    name: (identifier)
+    value: (range_expression
+      left: (number)
+      right: (number)))
+  (var_declaration
+    name: (identifier)
+    value: (index_expression
+      object: (variable)
+      (number)))
+  (var_declaration
+    name: (identifier)
+    value: (index_expression
+      object: (variable)
+      (slice_expression
+        start: (number)
+        end: (number))))
+  (var_declaration
+    name: (identifier)
+    value: (member_expression
+      object: (variable)
+      member: (identifier))))
