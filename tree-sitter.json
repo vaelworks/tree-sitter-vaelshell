@@ -5,7 +5,7 @@
       "name": "vaelshell",
       "camelcase": "VaelShell",
       "scope": "source.vsh",
-      "file-types": ["vsh", "vshm"],
+      "file-types": ["vsh", "vash", "vshm"],
       "path": "."
     }
   ],

@@ -1,4 +1,4 @@
-// Tree-sitter grammar for VaelShell (`vsh` / `vshm`).
+// Tree-sitter grammar for VaelShell (`vsh` / `vash` / `vshm`).
 //
 // A C/TypeScript-flavored shell: command-first invocations (`git log --oneline`),
 // pipelines (`cmd | next`), hyphenated command/function names, `$variables`,

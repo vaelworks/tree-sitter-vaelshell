@@ -1,8 +1,8 @@
 # tree-sitter-vaelshell
 
-Tree-sitter grammar for [VaelShell](https://github.com/vaelworks/vaelshell) (`vsh`, `vshm`) — a C/TypeScript-flavored shell and scripting language: command-first invocations and pipelines, `$variables`, interpolated strings, heredocs, records and closures, `typedef`s, and gradual type hints (`let x: string`, `fn name(a: long = 1) bool { ... }`).
+Tree-sitter grammar for [VaelShell](https://github.com/vaelworks/vaelshell) (`vsh`, `vash`, `vshm`) — a C/TypeScript-flavored shell and scripting language: command-first invocations and pipelines, `$variables`, interpolated strings, heredocs, records and closures, `typedef`s, and gradual type hints (`let x: string`, `fn name(a: long = 1) bool { ... }`).
 
-Scope: `source.vsh` · File types: `vsh`, `vshm`
+Scope: `source.vsh` · File types: `vsh`, `vash`, `vshm`
 
 The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`) is committed, so editors can compile the grammar directly without the `tree-sitter` CLI or Node.
 
@@ -10,7 +10,7 @@ The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`)
 
 ### Zed
 
-Use the [`vaelworks/zed-vaelshell`](https://github.com/vaelworks/zed-vaelshell) extension. It registers the `vaelshell` language (`.vsh` / `.vshm`) and pins this grammar via `[grammars.vaelshell]` in its `extension.toml`, together with `queries/highlights.scm` (copied to `languages/vaelshell/highlights.scm` in that repo). See that repo's README for install and `vsh lsp` wiring.
+Use the [`vaelworks/zed-vaelshell`](https://github.com/vaelworks/zed-vaelshell) extension. It registers the `vaelshell` language (`.vsh` / `.vash` / `.vshm`) and pins this grammar via `[grammars.vaelshell]` in its `extension.toml`, together with `queries/highlights.scm` (copied to `languages/vaelshell/highlights.scm` in that repo). See that repo's README for install and `vsh lsp` wiring.
 
 ### Neovim (nvim-treesitter)
 
@@ -24,9 +24,9 @@ parser_config.vaelshell = {
     files = { "src/parser.c" },
     branch = "main",
   },
-  filetype = { "vsh", "vshm" },
+  filetype = { "vsh", "vash", "vshm" },
 }
-vim.treesitter.language.register("vaelshell", { "vsh", "vshm" })
+vim.treesitter.language.register("vaelshell", { "vsh", "vash", "vshm" })
 ```
 
 Then run `:TSInstall vaelshell` (or point `url` at a local checkout — `path` is also supported by `install_info`).
@@ -44,7 +44,7 @@ source = { git = "https://github.com/vaelworks/tree-sitter-vaelshell.git", rev =
 name = "vael-shell"
 grammar = "vaelshell"
 scope = "source.vsh"
-file-types = ["vsh", "vshm"]
+file-types = ["vsh", "vash", "vshm"]
 comment-token = "//"
 ```
 
